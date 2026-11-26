@@ -92,13 +92,13 @@ Of course it's early, because Raven is still in active development, it's in its 
 | Graphics | Mesa 26.0.8 lavapipe, software rendering with two threads |
 | Compositor | labwc 0.9.3, in headless mode |
 
-![Execution times: Raven, Wine 11.0 and Soda](/assets/benchmarks/benchmark-cli.svg)
+![Execution times: Raven, Wine 11.0 and Soda](/assets/benchmarks/benchmark-cli-2026-10.svg)
 
-![Time until the Notepad++ and ClassiCube launcher windows appear](/assets/benchmarks/benchmark-apps.svg)
+![Time until the Notepad++ and ClassiCube launcher windows appear](/assets/benchmarks/benchmark-apps-2026-10.svg)
 
-![Frame rate of the Direct3D 11 presentation test](/assets/benchmarks/benchmark-frames.svg)
+![Frame rate of the Direct3D 11 presentation test](/assets/benchmarks/benchmark-frames-2026-10.svg)
 
-![ClassiCube: Raven 71.5 FPS, Wine 63 FPS, Soda 63 FPS; median of four rounds](/assets/benchmarks/benchmark-games.svg)
+![ClassiCube: Raven 71.5 FPS, Wine 63 FPS, Soda 63 FPS; median of four rounds](/assets/benchmarks/benchmark-games-2026-10.svg)
 
 The SQLite time also includes process start-up, not just running the query over eight million rows. So the comparison is about the total execution time and shouldn't be read as an advantage in pure computation.
 
