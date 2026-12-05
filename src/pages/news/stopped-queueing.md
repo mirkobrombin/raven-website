@@ -126,7 +126,7 @@ It turns out that when Notepad++ starts, it checks every file it remembers on a 
 
 Now a new thread lines up by itself as soon as it exists. On a small program that does the same thing 300 times, creating and waiting for a thread went from about 1.2 ms to 0.44 ms, and Notepad++ now shows its window in 0.52 seconds, against 0.89 for Wine and 0.78 for Soda in the same run. There's a test for it as well, which fails on the old build and passes on the new one, so it won't come back silently.
 
-Everything about how these were measured, the raw samples and the commands to run them yourself, is on the [benchmarks page](/docs/benchmarks/).
+Everything about how these were measured, the raw samples and the commands to run them yourself, is on the [benchmarks page](/docs/reference/benchmarks/).
 
 ## Thanks
 

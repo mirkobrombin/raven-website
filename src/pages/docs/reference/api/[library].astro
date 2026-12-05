@@ -1,0 +1,71 @@
+---
+import LearnDocs from '../../../../layouts/LearnDocs.astro';
+import { reference, apiPath, sourceLink, type ApiLibrary } from '../../../../lib/reference';
+
+export const getStaticPaths = () => reference.libraries.map(library => ({
+  params: { library: apiPath(library.name).split('/').at(-2) },
+  props: { library },
+}));
+
+const { library } = Astro.props as { library: ApiLibrary };
+const answered = library.exports.filter(item => item.answered).length;
+const tested = library.exports.filter(item => item.tests).length;
+const frontmatter = {
+  title: library.name,
+  description: `The ${library.exports.length} functions ${library.name} exports in Raven, which of them it answers, and the tests that call them.`,
+  updated: reference.date,
+  applies: [library.kind === 'raven' ? "Raven's own library" : 'Answered in the host', '64-bit and 32-bit programs'],
+};
+const headings = [
+  { depth: 2, slug: 'summary', text: 'Summary' },
+  { depth: 2, slug: 'functions', text: 'Functions' },
+];
+// Two segments tell apart the tests that share a file name in different folders.
+const testName = (path: string) => path.split('/').slice(-2).join('/');
+---
+<LearnDocs frontmatter={frontmatter} headings={headings}>
+  <h2 id="summary">Summary</h2>
+  <ul>
+    <li><strong>{library.exports.length}</strong> functions and data exports.</li>
+    <li><strong>{answered}</strong> answered by Raven.</li>
+    <li><strong>{tested}</strong> called by a test in Raven's source.</li>
+    <li>A function without a label is not known to be missing: see <a href="/docs/reference/api/#how-to-read-it">how to read this reference</a>.</li>
+    <li>Source: {library.sources.map((path, index) => <>{index > 0 && ', '}<a href={sourceLink(path)}><code>{path}</code></a></>)}</li>
+  </ul>
+  <h2 id="functions">Functions</h2>
+  <label class="visually-hidden" for="api-filter">Filter functions</label>
+  <input id="api-filter" class="api-filter" type="search" placeholder="Filter functions" autocomplete="off" />
+  <label class="api-only"><input id="api-answered" type="checkbox" /> Answered or tested only</label>
+  <div class="api-table-wrap">
+    <table class="api-table" id="api-functions">
+      <thead><tr><th>Name</th><th>Status</th><th>Tests</th></tr></thead>
+      <tbody>
+        {library.exports.map(item => (
+          <tr data-name={item.name.toLowerCase()} data-known={item.answered || item.tests ? '' : undefined}>
+            <td><code>{item.name}</code>{item.data && <span class="api-kind">data</span>}</td>
+            <td>{item.answered ? <span class="api-badge">Answered</span> : item.tests && <span class="api-badge api-badge-tested">Tested</span>}</td>
+            <td>{(item.tests ?? []).map((path, index) => <>{index > 0 && ' '}<a href={sourceLink(path)} title={path}>{testName(path)}</a></>)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p id="api-none" hidden>No function matches.</p>
+</LearnDocs>
+<script>
+  const filter = document.querySelector<HTMLInputElement>('#api-filter')!;
+  const only = document.querySelector<HTMLInputElement>('#api-answered')!;
+  const rows = [...document.querySelectorAll<HTMLTableRowElement>('#api-functions tbody tr')];
+  const apply = () => {
+    const query = filter.value.trim().toLowerCase();
+    let shown = 0;
+    for (const row of rows) {
+      const match = row.dataset.name!.includes(query) && (!only.checked || row.dataset.known !== undefined);
+      row.hidden = !match;
+      if (match) shown++;
+    }
+    document.querySelector<HTMLElement>('#api-none')!.hidden = shown > 0;
+  };
+  filter.addEventListener('input', apply);
+  only.addEventListener('change', apply);
+</script>

@@ -104,7 +104,7 @@ The SQLite time also includes process start-up, not just running the query over 
 
 The charts report medians of three runs (ClassiCube: 4). The triangle test on Soda reached the 600-second limit. The results are still preliminary; the new comparisons will also include the runtime revisions and executables used.
 
-All the graphical tests used software rendering: these results don't describe performance with a hardware GPU. The details and measured values are on the [benchmarks page](/docs/benchmarks/).
+All the graphical tests used software rendering: these results don't describe performance with a hardware GPU. The details and measured values are on the [benchmarks page](/docs/reference/benchmarks/).
 
 ## Try it yourselves
 

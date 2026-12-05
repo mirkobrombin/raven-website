@@ -1,0 +1,43 @@
+---
+import Page from '../../layouts/Page.astro';
+import Icon from '../../components/Icon.astro';
+import { pages } from '../../lib/pages';
+import { sections, flatten } from '../../lib/toc';
+import { text, type StringKey } from '../../lib/strings';
+import '../../styles/learn.css';
+
+const info = (path: string) => pages.find(page => page.path === path);
+const cards = sections.map(section => ({
+  section,
+  title: text('en', section.id as StringKey),
+  description: info(section.path)?.description ?? '',
+  links: flatten(section.items).filter(path => path !== section.path).slice(0, 4),
+}));
+---
+<Page title="Raven documentation" description="Run, port and understand Windows applications on Linux with Raven." pageClass="learn-page">
+  <nav class="learn-sections" aria-label="Raven Docs">
+    <div class="container learn-sections-row">
+      <a class="learn-product" href="/docs/" aria-current="true">Raven Docs</a>
+      {sections.map(section => <a href={section.path}>{text('en', section.id as StringKey)}</a>)}
+    </div>
+  </nav>
+  <main id="content" class="container learn-hub" tabindex="-1">
+    <header class="learn-hub-head">
+      <h1>Raven documentation</h1>
+      <p>Run Windows applications on Linux with their own installers, bring your own Windows software to Linux, and see how every part of Raven works.</p>
+    </header>
+    <ul class="learn-hub-cards">
+      {cards.map(card => (
+        <li>
+          <h2><a href={card.section.path}>{card.title}</a></h2>
+          <p>{card.description}</p>
+          {card.links.length > 0 && (
+            <ul>
+              {card.links.map(path => <li><a href={path}><Icon name="chevron_right" />{info(path)?.title ?? path}</a></li>)}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </main>
+</Page>

@@ -9,11 +9,18 @@ const files = walk(root.pathname).filter(file => file.endsWith('.html'));
 const titles = new Set();
 const descriptions = new Set();
 const covers = new Set();
+let redirects = 0;
 const decode = value => value.replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 for (const file of files) {
   const html = readFileSync(file, 'utf8');
   const path = `/${relative(root.pathname, file).replace(/index\.html$/, '')}`;
+  const moved = html.match(/<meta http-equiv="refresh" content="0;url=([^"]+)"/)?.[1];
+  if (moved) {
+    assert(existsSync(new URL(`${moved.slice(1)}index.html`, root)), `Redirect to a missing page: ${path}`);
+    redirects++;
+    continue;
+  }
   const title = html.match(/<title>([^<]+)<\/title>/)?.[1];
   const meta = (attribute, name) => html.match(new RegExp(`<meta ${attribute}="${name}" content="([^"]*)"`))?.[1];
   const description = meta('name', 'description');
@@ -43,9 +50,9 @@ for (const file of files) {
   }
 }
 const sitemap = readFileSync(new URL('sitemap.xml', root), 'utf8');
-assert.equal([...sitemap.matchAll(/<loc>/g)].length, files.length, 'Sitemap coverage');
+assert.equal([...sitemap.matchAll(/<loc>/g)].length, files.length - redirects, 'Sitemap coverage');
 assert(sitemap.includes(`${origin}/`), 'Sitemap origin');
 assert(readFileSync(new URL('robots.txt', root), 'utf8').includes(`Sitemap: ${origin}/sitemap.xml`), 'Robots sitemap');
 JSON.parse(readFileSync(new URL('assets/benchmarks/benchmarks.json', root), 'utf8'));
 assert(readFileSync(new URL('news/feed.xml', root), 'utf8').includes('<item>'), 'News feed');
-console.log(`Validated ${files.length} pages: unique metadata and covers, production URLs, JSON-LD, internal links, sitemap and feed.`);
+console.log(`Validated ${files.length - redirects} pages and ${redirects} redirects: unique metadata and covers, production URLs, JSON-LD, internal links, sitemap and feed.`);

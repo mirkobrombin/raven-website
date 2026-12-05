@@ -1,0 +1,136 @@
+---
+import Icon from '../components/Icon.astro';
+import DocsTree from '../components/DocsTree.astro';
+import Page from './Page.astro';
+import { pages } from '../lib/pages';
+import { sections, sectionOf, trail, flatten, localeOf, withoutLocale, inLocale, locales } from '../lib/toc';
+import { text, type StringKey } from '../lib/strings';
+import '../styles/learn.css';
+
+const { frontmatter, headings: pageHeadings = [] } = Astro.props;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+const locale = localeOf(here);
+const base = withoutLocale(here);
+const section = sectionOf(base);
+const nodes = section?.items ?? [];
+const open = trail(nodes, base);
+const order = flatten(nodes);
+const index = order.indexOf(base);
+
+const info = (path: string) => pages.find(page => page.path === inLocale(path, locale)) ?? pages.find(page => page.path === path);
+const title = (path: string) => info(path)?.title ?? path;
+const link = (path: string) => (pages.some(page => page.path === inLocale(path, locale)) ? inLocale(path, locale) : path);
+const label = (group: string) => text(locale, group as StringKey);
+const me = pages.find(page => page.path === here);
+const minutes = Math.max(1, Math.round((me?.words ?? 0) / 220));
+const updated = frontmatter.updated ? new Date(frontmatter.updated) : undefined;
+// A page lives in Raven's own repository, next to the code it describes, and is edited and reported there.
+const repository = 'https://github.com/mirkobrombin/raven';
+const edit = frontmatter.source ? `${repository}/edit/main/${frontmatter.source}` : undefined;
+const feedback = (answer: string) => `${repository}/issues/new?title=${encodeURIComponent(`Docs feedback: ${frontmatter.title}`)}&body=${encodeURIComponent(`Page: ${here}\nHelpful: ${answer}\n\n`)}`;
+const languages = locales.filter(other => pages.some(page => page.path === inLocale(base, other)));
+const headings = pageHeadings.filter((heading: { depth: number }) => heading.depth === 2 || heading.depth === 3);
+const crumbs = open.filter(node => node.path && node.path !== base);
+---
+<Page title={`${frontmatter.title} | ${text(locale, 'docs')}`} description={frontmatter.description} pageClass="learn-page" lang={locale}>
+  <nav class="learn-sections" aria-label={text(locale, 'docs')}>
+    <div class="container learn-sections-row">
+      <a class="learn-product" href={inLocale('/docs/', locale)}>{text(locale, 'docs')}</a>
+      {sections.map(item => (
+        <a href={link(item.path)} aria-current={item === section ? 'true' : undefined}>{text(locale, item.id as StringKey)}</a>
+      ))}
+    </div>
+  </nav>
+  <div class="learn-shell container">
+    <aside class="learn-tree" aria-label={text(locale, 'tableOfContents')}>
+      <details class="learn-tree-toggle" open>
+        <summary>{text(locale, 'tableOfContents')}</summary>
+        <label class="visually-hidden" for="tree-filter">{text(locale, 'filter')}</label>
+        <input id="tree-filter" type="search" placeholder={text(locale, 'filter')} autocomplete="off" />
+        <nav aria-label={section ? text(locale, section.id as StringKey) : text(locale, 'docs')}>
+          <DocsTree nodes={nodes} open={open} current={base} title={title} label={label} link={link} />
+        </nav>
+        <p id="tree-empty" hidden>{text(locale, 'noMatch')}</p>
+      </details>
+    </aside>
+    <main id="content" class="learn-article" tabindex="-1">
+      <ol class="breadcrumbs" aria-label="Breadcrumbs">
+        <li><a href={inLocale('/docs/', locale)}>{text(locale, 'docs')}</a></li>
+        {section && <li><a href={link(section.path)}>{text(locale, section.id as StringKey)}</a></li>}
+        {crumbs.filter(node => node.path !== section?.path).map(node => <li><a href={link(node.path ?? '')}>{title(node.path ?? '')}</a></li>)}
+      </ol>
+      <h1>{frontmatter.title}</h1>
+      <ul class="learn-meta">
+        {updated && <li>{text(locale, 'updated')} <time datetime={frontmatter.updated}>{updated.toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })}</time></li>}
+        {me?.words !== undefined && <li>{minutes} {text(locale, 'minutes')}</li>}
+        {languages.length > 1 && (
+          <li class="learn-languages"><span>{text(locale, 'language')}:</span> {languages.map(other => <a href={inLocale(base, other)} hreflang={other} lang={other} aria-current={other === locale ? 'true' : undefined}>{other.toUpperCase()}</a>)}</li>
+        )}
+        {frontmatter.commit && <li>{text(locale, 'commit')} <a href={`${repository}/commit/${frontmatter.commit}`}><code>{frontmatter.commit.slice(0, 8)}</code></a></li>}
+        {edit && <li><a href={edit}><Icon name="edit" /> {text(locale, 'edit')}</a></li>}
+      </ul>
+      {frontmatter.applies && (
+        <aside class="applies-to">
+          <strong>{text(locale, 'appliesTo')}:</strong> {frontmatter.applies.map((item: string) => <span>{item}</span>)}
+        </aside>
+      )}
+      <p class="doc-description">{frontmatter.description}</p>
+      <div class="prose"><slot /></div>
+      <section class="learn-feedback" aria-labelledby="feedback-title">
+        <h2 id="feedback-title">{text(locale, 'helpful')}</h2>
+        <a href={feedback('yes')}><Icon name="thumb_up" /> {text(locale, 'yes')}</a>
+        <a href={feedback('no')}><Icon name="thumb_down" /> {text(locale, 'no')}</a>
+        <p>{text(locale, 'feedbackNote')}</p>
+      </section>
+      <nav class="doc-pagination" aria-label={`${text(locale, 'previous')} / ${text(locale, 'next')}`}>
+        {index > 0 ? <a href={link(order[index - 1])}><span>{text(locale, 'previous')}</span>{title(order[index - 1])}</a> : <div />}
+        {index >= 0 && index < order.length - 1 && <a href={link(order[index + 1])}><span>{text(locale, 'next')}</span>{title(order[index + 1])} <Icon name="arrow_forward" class="arrow" /></a>}
+      </nav>
+    </main>
+    <aside class="learn-outline" aria-label={text(locale, 'inThisArticle')}>
+      {headings.length > 0 && (
+        <details class="learn-outline-toggle" open>
+          <summary>{text(locale, 'inThisArticle')}</summary>
+          {headings.map((heading: { slug: string; text: string; depth: number }) => <a class={`depth-${heading.depth}`} href={`#${heading.slug}`}>{heading.text}</a>)}
+        </details>
+      )}
+    </aside>
+  </div>
+</Page>
+<script>
+  const filter = document.querySelector<HTMLInputElement>('#tree-filter');
+  const tree = document.querySelector<HTMLElement>('.learn-tree nav');
+  filter?.addEventListener('input', () => {
+    const query = filter.value.trim().toLowerCase();
+    let shown = 0;
+    tree?.querySelectorAll<HTMLLIElement>('li').forEach(item => {
+      const link = item.querySelector(':scope > a');
+      if (!link) return;
+      const match = !query || (link.textContent ?? '').toLowerCase().includes(query);
+      item.hidden = !match;
+      if (match) shown++;
+    });
+    tree?.querySelectorAll<HTMLDetailsElement>('details').forEach(group => {
+      if (query) group.open = true;
+      group.parentElement!.hidden = !!query && !group.querySelector('li:not([hidden]) > a');
+    });
+    document.querySelector<HTMLElement>('#tree-empty')!.hidden = shown > 0;
+  });
+
+  // The outline follows the reader: the last heading above the top of the window is the current one.
+  const outline = [...document.querySelectorAll<HTMLAnchorElement>('.learn-outline a')];
+  const targets = outline.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1)))).filter(Boolean) as HTMLElement[];
+  const mark = () => {
+    let active = 0;
+    targets.forEach((target, position) => { if (target.getBoundingClientRect().top < 120) active = position; });
+    outline.forEach((link, position) => link.toggleAttribute('aria-current', position === active));
+  };
+  if (targets.length) {
+    addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
+  // Narrow windows start with the tree and the outline folded.
+  if (matchMedia('(max-width: 900px)').matches)
+    document.querySelectorAll<HTMLDetailsElement>('.learn-tree-toggle, .learn-outline-toggle').forEach(panel => { panel.open = false; });
+</script>

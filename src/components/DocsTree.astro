@@ -1,0 +1,23 @@
+---
+import type { TocNode } from '../lib/toc';
+const { nodes, open, current, title, label, link } = Astro.props as {
+  nodes: TocNode[];
+  open: TocNode[];
+  current: string;
+  title: (path: string) => string;
+  label: (group: string) => string;
+  link: (path: string) => string;
+};
+---
+<ul>
+  {nodes.map(node => node.items ? (
+    <li>
+      <details open={open.includes(node) || undefined}>
+        <summary>{node.path ? title(node.path) : label(node.group ?? '')}</summary>
+        <Astro.self nodes={node.items} open={open} current={current} title={title} label={label} link={link} />
+      </details>
+    </li>
+  ) : (
+    <li><a href={link(node.path ?? '')} aria-current={node.path === current ? 'page' : undefined}>{title(node.path ?? '')}</a></li>
+  ))}
+</ul>
