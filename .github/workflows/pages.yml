@@ -6,6 +6,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
+  # The documentation lives in the Raven repository and follows its main branch.
+  schedule:
+    - cron: '17 */3 * * *'
 
 permissions:
   contents: read
@@ -24,6 +27,18 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # Every page's commit and date come from the Raven history; the file contents are fetched only for the pages read.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: mirkobrombin/raven
+          ref: main
+          path: raven
+          fetch-depth: 0
+          filter: blob:none
+      - run: npm run sync:docs
+        env:
+          RAVEN_SOURCE: raven
+          RAVEN_REF: HEAD
       - run: npm run build
         env:
           SITE_URL: https://useraven.org
