@@ -134,3 +134,20 @@
 /* Raised lettering, for a phrase a news post shouts: a solid extrusion in two darker steps of the accent, no blur. */
 .prose .text-3d { --depth-near: #f29bbb; --depth-far: #5c0020; display: inline-block; font-weight: 800; font-size: 1.12em; letter-spacing: 0.3px; color: var(--accent); transform: translate(-1px, -2px); text-shadow: 1px 1px 0 var(--depth-near), 2px 2px 0 var(--depth-far); }
 :root[data-theme='dark'] .prose .text-3d { --depth-near: #9e2453; --depth-far: #000; text-shadow: 1px 1px 0 var(--depth-near), 2px 2px 0 var(--depth-near), 3px 3px 0 var(--depth-far); }
+
+/* Bars side by side in a news post: Raven in the accent, the others in grey, every bar with its name and its number. */
+.prose .speed-chart { margin: 30px 0 34px; padding: 26px 28px 24px; border: 1px solid var(--border); border-radius: 7px; background: var(--surface); }
+.prose .speed-chart figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; margin-bottom: 6px; }
+.prose .speed-chart figcaption strong { font-size: 18px; line-height: 26px; color: var(--text); }
+.prose .speed-chart figcaption span { font-size: 14px; color: var(--muted); }
+.prose .speed-group { margin-top: 18px; }
+.prose .speed-chart .speed-name { margin: 0 0 6px; font-size: 15px; line-height: 22px; font-weight: 700; text-align: left; }
+.prose .speed-chart dl { display: grid; gap: 4px; margin: 0; }
+.prose .speed-row { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 10px; font-size: 14px; line-height: 20px; color: var(--text-body); }
+.prose .speed-row dd { display: flex; align-items: center; gap: 9px; margin: 0; padding-right: 72px; }
+.prose .speed-bar { flex: 0 0 var(--size); height: 16px; border-radius: 0 4px 4px 0; background: var(--border-strong); }
+.prose .speed-value { flex: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.prose .speed-row.raven .speed-bar { background: var(--accent); }
+.prose .speed-row.raven dt, .prose .speed-row.raven .speed-value { font-weight: 700; color: var(--text); }
+@media (max-width: 560px) { .prose .speed-chart { padding: 20px 16px; } .prose .speed-row dd { padding-right: 66px; } }
+@media (forced-colors: active) { .prose .speed-bar { forced-color-adjust: none; } }
